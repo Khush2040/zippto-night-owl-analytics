@@ -1,0 +1,31 @@
+{
+    "Q1_delivered_orders_all_periods": 316981,
+    "Q2_net_gmv_by_city_since_launch": {
+        "Bengaluru": 32123771.74,
+        "Mumbai": 29164027.49,
+        "Gurugram": 17017372.66,
+        "Hyderabad": 16815852.52
+    },
+    "Q3_night_order_share_pct": 16.89,
+    "Q4_aov_night": 475.08,
+    "Q4_aov_day": 575.3,
+    "Q5_on_time_night_pct": 80.31,
+    "Q5_on_time_day_pct": 66.58,
+    "Q6_night_contribution_per_order": -24.36,
+    "Q6_day_contribution_per_order": 94.88,
+    "Q6_zero_order_store_nights": 0,
+    "Q6_total_night_store_fixed_cost": 2060800.0,
+    "Q7_lowest_city_night_contribution_per_order": "Hyderabad",
+    "Q8_night_repeat_rate_pct": 85.72,
+    "Q9_refund_rate_by_band_pct": {
+        "Day": 1.81,
+        "Night": 2.72
+    },
+    "Q10_duplicate_rows_removed": 3702,
+    "Q11_raw_utc_timestamp_rows": 102224,
+    "Q12_night_orders_per_user": {
+        "control": 0.6501,
+        "free_delivery": 0.7467
+    },
+    "Q12_night_order_lift_pct": 14.85
+}
