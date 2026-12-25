@@ -201,11 +201,10 @@ px.defaults.color_discrete_sequence = [
 
 @st.cache_data(show_spinner="Loading Zippto analytics...")
 def load_data():
-    orders = pd.read_csv(DATA / "delivered_orders.csv")
-    refunds = pd.read_csv(DATA / "refunds.csv")
-    assignments = pd.read_csv(ROOT / "data" / "raw" / "experiment_assignment.csv")
-    costs = pd.read_csv(REPORTS / "store_night_cost_allocation.csv")
-    customers = pd.read_csv(DATA / "customers_cleaned.csv")
+    orders = pd.read_csv(ROOT / "dashboard" / "data" / "deployment_orders.csv.gz")
+    refunds = pd.read_csv(ROOT / "dashboard" / "data" / "deployment_refunds.csv.gz")
+    assignments = pd.read_csv(ROOT / "dashboard" / "data" / "deployment_assignments.csv.gz")
+    costs = pd.read_csv(ROOT / "dashboard" / "data" / "deployment_costs.csv.gz")
 
     orders["created_at_ist"] = pd.to_datetime(orders["created_at_ist"])
     orders["order_date_ist"] = pd.to_datetime(orders["order_date_ist"])
@@ -291,10 +290,10 @@ def load_data():
     )
     orders["experiment_group"] = orders["experiment_group"].fillna("unassigned")
 
-    return orders, customers, costs
+    return orders, costs
 
 
-orders, customers, cost_data = load_data()
+orders, cost_data = load_data()
 
 # -------------------- GLOBAL FILTERS --------------------
 
@@ -780,9 +779,13 @@ elif page == "Customer Insights":
 
     section("CUSTOMER VALUE", "Highest net GMV customers")
     top = customer_orders.sort_values("net_gmv", ascending=False).head(20)
-    st.dataframe(top, hide_index=True, width="stretch")
+    top_display = top.drop(columns=["customer_id"]).copy()
+    top_display.insert(0, "customer", [
+        f"Customer {i}" for i in range(1, len(top_display) + 1)
+    ])
+    st.dataframe(top_display, hide_index=True, width="stretch")
 
-    csv = customer_orders.to_csv(index=False).encode("utf-8")
+    csv = customer_orders.drop(columns=["customer_id"]).to_csv(index=False).encode("utf-8")
     st.download_button("Download customer summary", csv,
                        "zippto_customer_summary.csv", "text/csv")
 
@@ -792,15 +795,13 @@ elif page == "Data Explorer":
     section("DATA WORKSPACE", "Order-level data explorer",
             "Search, inspect, sort and export the orders in the current filter selection.")
 
-    search = st.text_input("Search order ID, customer ID, store ID or rider ID")
+    search = st.text_input("Search city or experiment group")
     view = filtered.copy()
     if search.strip():
         term = search.strip().lower()
         mask = (
-            view["order_id"].astype(str).str.lower().str.contains(term, na=False)
-            | view["customer_id"].astype(str).str.lower().str.contains(term, na=False)
-            | view["store_id"].astype(str).str.lower().str.contains(term, na=False)
-            | view["rider_id"].astype(str).str.lower().str.contains(term, na=False)
+            view["city"].astype(str).str.lower().str.contains(term, na=False)
+            | view["experiment_group"].astype(str).str.lower().str.contains(term, na=False)
         )
         view = view[mask]
 
@@ -819,8 +820,7 @@ elif page == "Data Explorer":
     with c: metric_card("AVG CONTRIBUTION", money(view["contribution"].mean()) if len(view) else "?")
 
     columns = [
-        "order_id", "customer_id", "city", "store_id",
-        "created_at_ist", "hour_ist", "is_night",
+        "city", "created_at_ist", "hour_ist", "is_night",
         "experiment_group", "gmv", "refund_gmv",
         "delivery_fee", "contribution", "on_time"
     ]
@@ -831,7 +831,7 @@ elif page == "Data Explorer":
 
     st.download_button(
         "Download filtered orders CSV",
-        view.to_csv(index=False).encode("utf-8"),
+        view.drop(columns=["order_id", "customer_id", "store_id"], errors="ignore").to_csv(index=False).encode("utf-8"),
         "zippto_filtered_orders.csv",
         "text/csv"
     )
